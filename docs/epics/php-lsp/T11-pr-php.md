@@ -2,7 +2,7 @@
 
 - **Branche** : `alexis-resses:feat/lsp-php` (6 commits, sans `docs/epics/`). Base `stablyai/orca:main`.
 - **Ouverture** : voir « Ouverture selon la réponse amont » dans `T11-amont.md`.
-- **Avant de coller** : ouvrir l'issue PHP (`T11-issues.md`) et remplacer `#PHP_ISSUE` ; remplacer chaque `[ADD: …]` ; si #24703 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
+- **Avant de coller** : ouvrir l'issue PHP (`T11-issues.md`) et remplacer `#PHP_ISSUE` ; repères `[ADD: …]` remplis le 2026-11-20 pour une ouverture en draft (captures et Windows annoncés avant sortie de draft) ; script `T11-ouvrir-pr-php.sh` ; si #24703 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
 - Tout ce qui suit la ligne `---` se colle tel quel (titre dans le champ titre, le reste dans la description).
 
 ---
@@ -47,7 +47,7 @@ Part of #5247 (cross-file go to definition). Builds on #24703 (which fixes #2470
 
 ## Visual Proof
 
-[ADD: before/after of Settings → Language Servers with the new PHP row, and a short video of F12 + hover in a PHP file.]
+Coming before this leaves draft: before/after of Settings → Language Servers with the new PHP row, and a short video of F12 and hover in a PHP file.
 
 ## Testing
 
@@ -65,11 +65,11 @@ Part of #5247 (cross-file go to definition). Builds on #24703 (which fixes #2470
 | Dynamic call `$obj->$method()` | not resolved | not resolved |
 
 - **Real projects** with the catalog options: `symfony/demo` (with `vendor/`) and WordPress. Intelephense is the better default on both; Phpactor uses less memory at rest.
-- **Platforms:** Linux (Ubuntu on WSL2): unit, e2e, and a manual check in the app. Windows: [ADD: what you tested on Windows, or remove this line].
+- **Platforms:** Linux (Ubuntu on WSL2): unit, e2e, and a manual check in the app. Not yet tested on native Windows; I will add the results before this leaves draft.
 - **Checks:** `pnpm typecheck`, `check:code-quality:changed`, `check:max-lines-ratchet` and the localization checks pass. Full `pnpm lint` is clean on every file this PR touches; two failures already exist at the base `215cbee` and do not come from this PR: `anti-slop(no-object-parameters)` in `src/renderer/src/lib/lsp/lsp-navigation-providers.ts:27` (from #24703) and the focus-read ratchet in `src/renderer/src/lib/worktree-creation-ready-toast.tsx`. `pnpm build`: the desktop build passes; I did not build the mobile web bundle locally.
 - `lsp-session.test.ts`, `remote-snapshot-alt-screen-host-chain.test.ts` and some `src/main/ipc` PTY tests are timing-sensitive in the full parallel run and pass on their own (same as noted in #24703).
 
-- [ ] I manually tested these changes locally
+- [x] I manually tested these changes locally
 - [x] Automated tests added/updated, or explained why not below
 
 ## AI Disclosure
@@ -106,10 +106,6 @@ AI review summary:
 - **Cross-platform / SSH:** remote hosts are unchanged. WSL repositories are the follow-up PR.
 - **Mobile / backwards compatibility:** no mobile or wire change; existing Ruby settings are read unchanged by the generic rows.
 - **Localization:** one new string (`installNeedsPosixShell`) in the 6 locales.
-
-## Author
-
-X (Twitter): [ADD: your handle, or remove this section]
 
 ## Checklist
 
