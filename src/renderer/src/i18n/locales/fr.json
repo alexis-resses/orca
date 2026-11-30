@@ -8110,6 +8110,7 @@
           "installed": "Installé",
           "notInstalled": "Non installé",
           "cannotRun": "Trouvé, mais impossible à exécuter",
+          "laravelPrefersIntelephense": "Projet Laravel : Intelephense l'indexe bien plus vite que Phpactor et n'a pas besoin de PHP sur cette machine.",
           "phpactorNeedsPhp": "Phpactor nécessite PHP 8.1 ou plus récent dans le PATH. Intelephense n'a besoin que de Node.js.",
           "manage": "Installer ou mettre à jour",
           "install": "Installer",

@@ -7988,6 +7988,7 @@
           "installed": "インストール済み",
           "notInstalled": "未インストール",
           "cannotRun": "見つかりましたが実行できません",
+          "laravelPrefersIntelephense": "Laravel プロジェクト: Intelephense は Phpactor よりずっと速くインデックスを作成し、このマシンに PHP は必要ありません。",
           "phpactorNeedsPhp": "Phpactor には PATH 上に PHP 8.1 以降が必要です。Intelephense に必要なのは Node.js だけです。",
           "manage": "インストールまたは更新",
           "install": "インストール",

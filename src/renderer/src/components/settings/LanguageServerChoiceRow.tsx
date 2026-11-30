@@ -28,6 +28,7 @@ type Props = {
   settings: RepoLanguageServerSettings | undefined
   probe: LspProbeResult | null
   isLocal: boolean
+  hints?: string[]
   onChoose: (serverId: LanguageServerId | null) => void
   onSaveCommand: (serverId: LanguageServerId, text: string) => void
   onProbeStale: () => void
@@ -42,6 +43,7 @@ export function LanguageServerChoiceRow({
   settings,
   probe,
   isLocal,
+  hints,
   onChoose,
   onSaveCommand,
   onProbeStale
@@ -121,6 +123,12 @@ export function LanguageServerChoiceRow({
           </Select>
         }
       />
+      {isLocal &&
+        hints?.map((hint) => (
+          <p key={hint} className="text-muted-foreground text-xs">
+            {hint}
+          </p>
+        ))}
       {isLocal && choice && choiceEntry?.kind === 'external' && (
         <>
           {!canManageInstall &&

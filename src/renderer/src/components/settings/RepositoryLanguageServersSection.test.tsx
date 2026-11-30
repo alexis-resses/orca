@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
@@ -33,6 +33,22 @@ const repo: Repo = {
   addedAt: 0
 }
 
+const LARAVEL_HINT = /Intelephense indexes it much faster than Phpactor/
+
+function mockProjectFiles(files: Record<string, string>): void {
+  Object.assign(window.api, {
+    fs: {
+      readFile: vi.fn(async ({ filePath }: { filePath: string }) => {
+        if (!(filePath in files)) {
+          throw new Error(`ENOENT: ${filePath}`)
+        }
+        return { content: files[filePath], isBinary: false }
+      }),
+      pathExists: vi.fn(async ({ filePath }: { filePath: string }) => filePath in files)
+    }
+  })
+}
+
 describe('RepositoryLanguageServersSection', () => {
   beforeEach(() => {
     Object.assign(window, {
@@ -46,6 +62,7 @@ describe('RepositoryLanguageServersSection', () => {
         }
       }
     })
+    mockProjectFiles({})
   })
   afterEach(() => {
     cleanup()
@@ -344,6 +361,53 @@ describe('RepositoryLanguageServersSection', () => {
     expect(updateRepo).toHaveBeenLastCalledWith('r', {
       languageServers: { enabled: { 'ruby-lsp': true, phpactor: true, intelephense: false } }
     })
+  })
+
+  it('suggests Intelephense in a Laravel project until it is the PHP choice', async () => {
+    mockProjectFiles({
+      '/repo/artisan': '',
+      '/repo/composer.json': '{ "require": { "laravel/framework": "^11.0" } }'
+    })
+    const props = { updateRepo: vi.fn(), forceVisible: true, searchQuery: '', searchEntries: [] }
+    const { rerender } = render(<RepositoryLanguageServersSection repo={repo} {...props} />)
+    expect(await screen.findByText(LARAVEL_HINT)).toBeTruthy()
+
+    rerender(
+      <RepositoryLanguageServersSection
+        repo={{ ...repo, languageServers: { enabled: { phpactor: true } } }}
+        {...props}
+      />
+    )
+    expect(screen.getByText(LARAVEL_HINT)).toBeTruthy()
+
+    rerender(
+      <RepositoryLanguageServersSection
+        repo={{ ...repo, languageServers: { enabled: { intelephense: true } } }}
+        {...props}
+      />
+    )
+    expect(screen.queryByText(LARAVEL_HINT)).toBeNull()
+  })
+
+  it('does not suggest Intelephense in a PHP project that is not Laravel', async () => {
+    // Why: an `artisan` file alone is not enough; composer.json must require laravel/framework.
+    mockProjectFiles({
+      '/repo/artisan': '',
+      '/repo/composer.json': '{ "require": { "symfony/framework-bundle": "^7.0" } }'
+    })
+    render(
+      <RepositoryLanguageServersSection
+        repo={repo}
+        updateRepo={vi.fn()}
+        forceVisible
+        searchQuery=""
+        searchEntries={[]}
+      />
+    )
+    await waitFor(() => expect(window.api.fs.readFile).toHaveBeenCalled())
+    // Why: let the detection settle; a macrotask runs after every pending promise callback.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(screen.queryByText(LARAVEL_HINT)).toBeNull()
   })
 
   it('installs the PHP server that is selected', async () => {

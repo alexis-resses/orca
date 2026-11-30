@@ -1455,6 +1455,7 @@
           "installNeedsPosixShell": "Install this server from a POSIX shell such as Git Bash or WSL.",
           "installTitle": "Install {{server}}",
           "installed": "Installed",
+          "laravelPrefersIntelephense": "Laravel project: Intelephense indexes it much faster than Phpactor and needs no PHP on this machine.",
           "localOnly": "Language servers are available for local projects only.",
           "manage": "Install or update",
           "notInstalled": "Not installed",

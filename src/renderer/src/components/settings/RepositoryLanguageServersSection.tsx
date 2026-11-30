@@ -7,6 +7,8 @@ import { matchesSettingsSearch, type SettingsSearchEntry } from './settings-sear
 import { LanguageServerChoiceRow } from './LanguageServerChoiceRow'
 import { LanguageServerStatus } from './LanguageServerStatus'
 import { getLanguageServerChoiceGroups } from './language-server-choice-groups'
+import { phpLanguageServerHints } from './php-language-server-hints'
+import { detectLaravelProject, type LaravelProject } from '@/lib/lsp/laravel-project'
 import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
 import type {
   LanguageServerId,
@@ -49,6 +51,21 @@ export function RepositoryLanguageServersSection({
   const refreshProbe = useCallback((): void => setProbeNonce((n) => n + 1), [])
   const isLocal = getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
   const settings = repo.languageServers
+  const [laravel, setLaravel] = useState<LaravelProject | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    setLaravel(null)
+    if (isLocal) {
+      void detectLaravelProject(repo.path).then((project) => {
+        if (!cancelled) {
+          setLaravel(project)
+        }
+      })
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [repo.path, isLocal])
   useEffect(() => {
     let cancelled = false
     void window.api.lsp.probe({ repoId: repo.id }).then(
@@ -126,6 +143,14 @@ export function RepositoryLanguageServersSection({
           settings={settings}
           probe={probe}
           isLocal={isLocal}
+          hints={
+            languageId === 'php'
+              ? phpLanguageServerHints(
+                  laravel,
+                  serverIds.find((serverId) => settings?.enabled?.[serverId]) ?? null
+                )
+              : undefined
+          }
           onChoose={(chosen) => chooseServer(serverIds, chosen)}
           onSaveCommand={saveCommand}
           onProbeStale={refreshProbe}
