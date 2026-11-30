@@ -1,5 +1,7 @@
 # Question de direction sur l'issue #5247 (à publier par Alexis)
 
+**Publié le 2026-11-30** par Alexis : https://github.com/stablyai/orca/issues/5247#issuecomment-7271969924 (id 7271969924).
+
 Contexte vérifié le 2026-11-30 : au moins six PR LSP ouvertes en parallèle (#1912, #14873, #20474, #24703, #52606, #52607), aucune réponse de mainteneur sur le choix de la base ; fabiopbarbieri pose la même question sur #1912 (2026-11-29). Aucun mainteneur mentionné nominativement : la question vise l'équipe.
 
 Publication : `gh issue comment 5247 --repo stablyai/orca --body-file <fichier>` avec le bloc ci-dessous.
