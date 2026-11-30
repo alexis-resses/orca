@@ -2,14 +2,14 @@
 
 - **Branche** : `alexis-resses:feat/lsp-wsl` (4 commits au-dessus de `feat/lsp-php`, sans `docs/epics/`). Base `stablyai/orca:main`.
 - **Prérequis** : validation manuelle Windows → WSL (check-list en bas de `T09b-reglages-wsl.md`) ; sans elle, cette PR reste en draft.
-- **Avant de coller** : ouvrir l'issue WSL (`T11-issues.md`) et remplacer `#WSL_ISSUE` ; remplacer `#PHP_PR` par le numéro de la PR 1 et chaque `[ADD: …]` ; tant que la PR 1 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
+- **Avant de coller** : ouvrir l'issue WSL (`T11-issues.md`) et remplacer `#WSL_ISSUE` ; remplacer `#53020` par le numéro de la PR 1 et chaque `[ADD: …]` ; tant que la PR 1 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
 - Tout ce qui suit la ligne `---` se colle tel quel.
 
 ---
 
 **Title:** `feat(lsp): run language servers inside WSL for WSL repositories`
 
-> **Stacked on #PHP_PR** (itself on #24703). Please review only the last 4 commits. I will rebase onto `main` once those merge.
+> **Stacked on #53020** (itself on #24703). Please review only the last 4 commits. I will rebase onto `main` once those merge.
 
 ## ELI5
 
@@ -44,7 +44,7 @@ On Windows, projects that live inside WSL (`\\wsl.localhost\Ubuntu\...`) can now
 
 Fixes #WSL_ISSUE
 
-Part of #5247. Builds on #PHP_PR and #24703.
+Part of #5247. Builds on #53020 and #24703.
 
 ## Visual Proof
 
@@ -56,7 +56,7 @@ Part of #5247. Builds on #PHP_PR and #24703.
 - **Session test against a real child process:** a WSL-shaped session sends Linux URIs to the server (`initialize`, `didOpen`, `didClose` on detach, `workspaceFolders` reply) and returns UNC URIs (definition, references, `workspace/symbol`), spawns from the resolved cwd and sends `processId: null`. Native sessions are asserted unchanged.
 - **Manual, through `wsl.exe` from inside the distro:** the generated argv starts Phpactor and finds Intelephense on the login PATH; killing `wsl.exe` kills the Linux process.
 - **Platforms:** Linux (Ubuntu on WSL2) for unit tests. Windows → WSL in the app: [ADD: what you tested, e.g. F12 / references / hover with Phpactor and Intelephense, install from PowerShell default shell].
-- **Checks:** `pnpm typecheck`, `check:code-quality:changed`, `check:max-lines-ratchet` and the localization checks pass. Full `pnpm lint` is clean on every file this PR touches; the two failures already present at the base are listed in #PHP_PR.
+- **Checks:** `pnpm typecheck`, `check:code-quality:changed`, `check:max-lines-ratchet` and the localization checks pass. Full `pnpm lint` is clean on every file this PR touches; the two failures already present at the base are listed in #53020.
 
 - [ ] I manually tested these changes locally
 - [x] Automated tests added/updated, or explained why not below

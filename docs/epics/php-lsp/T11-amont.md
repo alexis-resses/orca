@@ -44,3 +44,13 @@ Pourquoi draft sans réponse : le diff inclut les commits de #24703 tant qu'elle
 |---|---|
 | `pnpm lint` (toutes étapes) | Vert sur nos fichiers. 2 échecs déjà présents sur `215cbee` : anti-slop `lsp-navigation-providers.ts:27` (code de #24703) et focus-read ratchet `worktree-creation-ready-toast.tsx`. Hors périmètre, non corrigés. |
 | `pnpm build` | Desktop OK ; bundle web mobile non construit (dépendances `mobile/` absentes du clone). |
+
+## Ouverture (2026-11-30)
+
+| Élément | Lien |
+|---|---|
+| Question de direction sur #5247 | https://github.com/stablyai/orca/issues/5247#issuecomment-7271969924 |
+| Issue PHP | https://github.com/stablyai/orca/issues/53019 |
+| PR 1 (draft, empilée sur #24703) | https://github.com/stablyai/orca/pull/53020 |
+
+PR 1 : conflit avec `main` attendu (hérité de #24703) ; elle affiche aussi les commits de #24703, d'où le bloc « Stacked on ». Avant sortie de draft : captures, test Windows natif, rebase après fusion de #24703. PR 2 (WSL) : après validation Windows → WSL ; remplacer `#PHP_PR` par `#53020`.
