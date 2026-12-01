@@ -1,5 +1,7 @@
 # Remerciement à sebasdb2111 (à publier par Alexis)
 
+**Publié le 2026-12-01** par Alexis : https://github.com/stablyai/orca/pull/53020#issuecomment-7305724572 (id 7305724572).
+
 Réponse à son commentaire sur #53020 (7285843674, 2026-11-30) et à sa PR alexis-resses/orca#1, fusionnée le 2026-12-01 dans `feat/lsp-php` avec un commit en plus (`f46ce739ad`, regroupement des définitions limité à PHP).
 
 Publication : `gh pr comment 53020 --repo stablyai/orca --body-file <fichier>` avec le bloc ci-dessous.
