@@ -29,6 +29,7 @@ function deps(overrides: Partial<LspServerCommandDeps> = {}): LspServerCommandDe
     loginShellEnv: async () => ({ PATH: '/shims:/usr/bin' }),
     resolveOnPath: vi.fn(async (name: string) => `/shims/${name}`),
     fileExists: async () => false,
+    homeDir: () => '/Users/u',
     bundledTypescriptPaths: () => ({ cliPath: '/b/cli.mjs', tsserverPath: '/b/tsserver.js' }),
     buildWslSpawn: buildWslSpawnCommand,
     ...overrides
@@ -176,5 +177,21 @@ describe('resolveLspServerCommand', () => {
       expect(resolved?.command.cwd).toBeUndefined()
       expect(resolved?.wsl).toBeUndefined()
     })
+  })
+
+  it('finds the PHAR the Install button wrote when PATH misses ~/.local/bin', async () => {
+    const phar = join('/Users/u', '.local/bin/phpactor')
+    const lookups = deps({ resolveOnPath: async () => null, fileExists: async (p) => p === phar })
+    const resolved = await resolveLspServerCommand('phpactor', '/repo', undefined, lookups)
+    expect(resolved?.command.program).toBe(phar)
+    expect(resolved?.command.args).toEqual(['language-server'])
+    const custom = { command: { phpactor: ['docker', 'run', 'phpactor'] } }
+    expect(await resolveLspServerCommand('phpactor', '/repo', custom, lookups)).toBeNull()
+    expect(
+      await resolveLspServerCommand('phpactor', '/repo', undefined, {
+        ...lookups,
+        platform: 'win32'
+      })
+    ).toBeNull()
   })
 })
