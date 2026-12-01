@@ -15,18 +15,17 @@ import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec
 import { parseWslUncPath, type WslUncPathInfo } from '../../shared/wsl-paths'
 import { runWslProcess, type WslResult, type WslSpec } from '../wsl/wsl-runner'
 import { resolveLoginShellEnvironment } from '../startup/login-shell-environment'
-import { resolveCommandOnLocalPath, type ResolveCommandOptions } from '../ipc/command-path-resolver'
+import { localProgramDeps, resolveServerProgram, type LspProgramDeps } from './lsp-server-command'
 
-export type LspProbeDeps = {
+export type LspProbeDeps = LspProgramDeps & {
   loginShellEnv: () => Promise<NodeJS.ProcessEnv>
-  resolveOnPath: (command: string, options: ResolveCommandOptions) => Promise<string | null>
   run: (spec: ProcessSpec) => Promise<ProcessResult>
   runWsl: (spec: WslSpec) => Promise<WslResult>
 }
 
 const defaultDeps: LspProbeDeps = {
+  ...localProgramDeps,
   loginShellEnv: () => resolveLoginShellEnvironment(),
-  resolveOnPath: resolveCommandOnLocalPath,
   run: runProcess,
   runWsl: runWslProcess
 }
@@ -79,7 +78,9 @@ async function probeExternal(
     return probeExternalInWsl(wslRoot, [name, ...args], entry.versionArgs, deps)
   }
   const env = await deps.loginShellEnv()
-  const program = name ? await deps.resolveOnPath(name, { env, cwd: repo.path }) : null
+  const program = name
+    ? await resolveServerProgram(id, name, { env, cwd: repo.path, platform: deps.platform }, deps)
+    : null
   if (!program) {
     return { status: 'missing' }
   }
@@ -96,11 +97,31 @@ async function probeExternal(
       timeoutMs: 10_000,
       maxOutputBytes: 64 * 1024
     })
-    .catch(() => null)
-  if (!run || run.code !== 0) {
-    return { status: 'missing' }
+    .catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
+  if (typeof run === 'string') {
+    return { status: 'missing', detail: run }
+  }
+  if (run.code !== 0) {
+    // Why: still missing, so Install stays offered (an rbenv shim without the gem), but say why it failed.
+    return { status: 'missing', detail: versionFailureDetail(run) }
   }
   return { status: 'installed', version: firstLine(run.stdout) }
+}
+
+const MAX_DETAIL_LENGTH = 300
+
+function versionFailureDetail(run: ProcessResult): string {
+  if (run.timedOut) {
+    return 'version check timed out'
+  }
+  const firstNonEmptyLine = (text: string): string =>
+    text
+      .split('\n')
+      .map((line) => line.trim())
+      .find(Boolean) ?? ''
+  const detail =
+    firstNonEmptyLine(run.stderr) || firstNonEmptyLine(run.stdout) || `exit code ${run.code}`
+  return detail.slice(0, MAX_DETAIL_LENGTH)
 }
 
 export async function probeRepoLanguageServers(

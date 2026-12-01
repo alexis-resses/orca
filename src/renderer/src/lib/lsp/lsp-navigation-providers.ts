@@ -1,7 +1,10 @@
 // src/renderer/src/lib/lsp/lsp-navigation-providers.ts
 import type * as Monaco from 'monaco-editor'
 import {
+  collapseSameFileDefinitions,
   isLspRange,
+  type LspLocation,
+  type LspPosition,
   toHoverContents,
   toLspLocations,
   toLspPosition,
@@ -14,6 +17,11 @@ import { createTypeScriptWorkerFallback } from './lsp-typescript-worker-fallback
 
 const readFile = (filePath: string) => window.api.fs.readFile({ filePath })
 
+type LocationRequestParams = {
+  position: LspPosition
+  context?: { includeDeclaration: boolean }
+}
+
 export function registerLspNavigationProviders(
   monaco: typeof Monaco,
   sync: LspDocumentSync
@@ -24,8 +32,9 @@ export function registerLspNavigationProviders(
   const locationsFor = async (
     model: Monaco.editor.ITextModel,
     method: string,
-    extra: object,
-    fallback: () => Promise<Monaco.languages.Location[] | null>
+    extra: LocationRequestParams,
+    fallback: () => Promise<Monaco.languages.Location[] | null>,
+    narrow: (locations: LspLocation[]) => LspLocation[] = (locations) => locations
   ) => {
     const client = await sync.clientFor(model)
     if (!client) {
@@ -33,13 +42,18 @@ export function registerLspNavigationProviders(
     }
     const params = { textDocument: { uri: model.uri.toString() }, ...extra }
     const result = await client.request(method, params).catch(() => null)
-    return resolveLocationModels<Monaco.Uri>(monaco, toLspLocations(result), readFile)
+    return resolveLocationModels<Monaco.Uri>(monaco, narrow(toLspLocations(result)), readFile)
   }
   return [
     monaco.languages.registerDefinitionProvider(languages, {
       provideDefinition: (model, position) =>
-        locationsFor(model, 'textDocument/definition', { position: toLspPosition(position) }, () =>
-          worker.definition(model, position)
+        locationsFor(
+          model,
+          'textDocument/definition',
+          { position: toLspPosition(position) },
+          () => worker.definition(model, position),
+          // Why: Intelephense pairs a class with its __construct; other languages keep the peek for overloads.
+          model.getLanguageId() === 'php' ? collapseSameFileDefinitions : undefined
         )
     }),
     monaco.languages.registerReferenceProvider(languages, {
