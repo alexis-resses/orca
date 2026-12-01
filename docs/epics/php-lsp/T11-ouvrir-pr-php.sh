@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Opens the PHP issue, then PR 1 as a draft on stablyai/orca. Rerunnable: reuses an existing issue or PR.
-# Usage: T11-ouvrir-pr-php.sh            -> preview only
-#        T11-ouvrir-pr-php.sh --publish  -> create on GitHub
+# Usage: T11-ouvrir-pr-php.sh                -> preview only
+#        T11-ouvrir-pr-php.sh --publish      -> create on GitHub
+#        T11-ouvrir-pr-php.sh --update-body  -> replace the open PR's description with T11-pr-php.md
 set -euo pipefail
 
 readonly UPSTREAM=stablyai/orca
@@ -12,7 +13,9 @@ readonly ISSUES_MD="$DIR/T11-issues.md"
 readonly PR_MD="$DIR/T11-pr-php.md"
 
 publish=false
+update_body=false
 [[ "${1:-}" == "--publish" ]] && publish=true
+[[ "${1:-}" == "--update-body" ]] && update_body=true
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -30,12 +33,19 @@ awk '/^---$/{f=1;next} f' "$PR_MD" | sed '/^\*\*Title:\*\*/d' | sed '/./,$!d' > 
 [[ -n "$issue_title" && -n "$pr_title" ]] || { echo "Titre introuvable dans les fichiers md" >&2; exit 1; }
 
 existing_pr="$(gh pr list --repo "$UPSTREAM" --author @me --head "$HEAD_BRANCH" --state all --json url --jq '.[0].url // ""')"
+issue_number="$(gh issue list --repo "$UPSTREAM" --author @me --state all --search "\"$issue_title\" in:title" --json number --jq '.[0].number // ""')"
+
+if $update_body; then
+  [[ -n "$existing_pr" && -n "$issue_number" ]] || { echo "PR ou issue introuvable" >&2; exit 1; }
+  sed "s/#PHP_ISSUE/#$issue_number/" "$work/pr.md" > "$work/pr-final.md"
+  gh pr edit "$existing_pr" --body-file "$work/pr-final.md"
+  exit 0
+fi
+
 if [[ -n "$existing_pr" ]]; then
   echo "PR déjà ouverte : $existing_pr"
   exit 0
 fi
-
-issue_number="$(gh issue list --repo "$UPSTREAM" --author @me --state all --search "\"$issue_title\" in:title" --json number --jq '.[0].number // ""')"
 
 if ! $publish; then
   echo "=== Issue : $issue_title"
