@@ -72,10 +72,15 @@ beforeEach(() => {
   document.body.appendChild(container)
   root = createRoot(container)
   // WorktreeSymlinksSection reads window.api.fs on mount to suggest directory
-  // paths; provide a minimal renderer bridge so mounting the full pane doesn't
-  // throw in the test environment.
+  // paths, and the language servers section looks for a Laravel app; provide a
+  // minimal renderer bridge so mounting the full pane doesn't throw in the test
+  // environment.
   ;(window as unknown as { api: unknown }).api = {
-    fs: { readDir: () => Promise.resolve([]) },
+    fs: {
+      readDir: () => Promise.resolve([]),
+      readFile: () => Promise.reject(new Error('ENOENT')),
+      pathExists: () => Promise.resolve(false)
+    },
     lsp: { probe: () => Promise.resolve({}) }
   }
 })
