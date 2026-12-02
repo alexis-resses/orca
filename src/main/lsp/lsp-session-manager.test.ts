@@ -28,7 +28,8 @@ function setup(overrides: Partial<LspSessionManagerDeps> = {}) {
     resolveWorktreeRoot: async (path) => path,
     resolveCommand: async () => ({
       command: { program: 'x', args: [], env: {} },
-      initializationOptions: null
+      initializationOptions: null,
+      excludedFolders: []
     }),
     createSession: (config) => {
       const handle: LspSessionHandle = {
@@ -75,7 +76,12 @@ describe('LspSessionManager', () => {
     const wsl = { distro: 'Ubuntu', linuxRoot: '/home/me/proj' }
     const command = { program: 'wsl.exe', args: [], env: {}, cwd: 'C:\\Windows' }
     const { manager, created } = setup({
-      resolveCommand: async () => ({ command, initializationOptions: null, wsl })
+      resolveCommand: async () => ({
+        command,
+        initializationOptions: null,
+        excludedFolders: [],
+        wsl
+      })
     })
     await manager.acquire({ worktreeId: 'r1::/repo', languageId: 'ruby' })
     expect(created[0]?.config).toMatchObject({ command, wsl })
@@ -137,7 +143,11 @@ describe('LspSessionManager', () => {
     })
     const acquiring = manager.acquire({ worktreeId: 'r1::/repo', languageId: 'ruby' })
     manager.disposeForRepo('r1')
-    resolve({ command: { program: 'x', args: [], env: {} }, initializationOptions: null })
+    resolve({
+      command: { program: 'x', args: [], env: {} },
+      initializationOptions: null,
+      excludedFolders: []
+    })
     const result = await acquiring
     expect(result).toEqual({ ok: false, reason: 'unavailable' })
     expect(created).toHaveLength(0)
@@ -153,7 +163,11 @@ describe('LspSessionManager', () => {
     })
     const acquiring = manager.acquire({ worktreeId: 'r1::/repo', languageId: 'ruby' })
     await manager.disposeAll()
-    resolve({ command: { program: 'x', args: [], env: {} }, initializationOptions: null })
+    resolve({
+      command: { program: 'x', args: [], env: {} },
+      initializationOptions: null,
+      excludedFolders: []
+    })
     const result = await acquiring
     expect(result).toEqual({ ok: false, reason: 'unavailable' })
     expect(created).toHaveLength(0)
@@ -169,7 +183,11 @@ describe('LspSessionManager', () => {
     })
     const promise1 = manager.acquire({ worktreeId: 'r1::/repo', languageId: 'typescript' })
     const promise2 = manager.acquire({ worktreeId: 'r1::/repo', languageId: 'typescript' })
-    resolve({ command: { program: 'x', args: [], env: {} }, initializationOptions: null })
+    resolve({
+      command: { program: 'x', args: [], env: {} },
+      initializationOptions: null,
+      excludedFolders: []
+    })
     const [a, b] = await Promise.all([promise1, promise2])
     expect(created).toHaveLength(1)
     expect(a.ok && b.ok && a.session === b.session).toBe(true)

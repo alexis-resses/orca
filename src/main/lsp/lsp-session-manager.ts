@@ -145,6 +145,7 @@ export class LspSessionManager {
         command: resolved.command,
         wsl: resolved.wsl,
         initializationOptions: resolved.initializationOptions,
+        excludedFolders: resolved.excludedFolders,
         idleShutdownMs: this.deps.idleShutdownMs ?? 3 * 60_000,
         onExit: (unexpected) => {
           if (this.sessions.get(key)?.session === session) {
