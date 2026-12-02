@@ -12,6 +12,7 @@ import { parseWslUncPath } from '../../shared/wsl-paths'
 import { buildWslSpawnCommand, type WslSpawnCommand, type WslSpec } from '../wsl/wsl-runner'
 import { resolveLoginShellEnvironment } from '../startup/login-shell-environment'
 import { resolveCommandOnLocalPath, type ResolveCommandOptions } from '../ipc/command-path-resolver'
+import { findInProjectVendorLinks } from './composer-path-package-links'
 
 export type ResolvedLspCommand = {
   program: string
@@ -23,6 +24,8 @@ export type ResolvedLspServer = {
   command: ResolvedLspCommand
   initializationOptions: unknown
   wsl?: { distro: string; linuxRoot: string }
+  /** Project-relative folders the server should not index, on top of its catalog defaults. */
+  excludedFolders: string[]
 }
 
 export type LspServerCommandDeps = {
@@ -31,6 +34,7 @@ export type LspServerCommandDeps = {
   resolveOnPath: (command: string, options: ResolveCommandOptions) => Promise<string | null>
   fileExists: (path: string) => Promise<boolean>
   homeDir: () => string
+  findVendorLinks: (rootPath: string) => Promise<string[]>
   bundledTypescriptPaths: () => { cliPath: string; tsserverPath: string }
   buildWslSpawn: (spec: WslSpec) => Promise<WslSpawnCommand>
 }
@@ -71,6 +75,7 @@ export const localProgramDeps: LspProgramDeps = {
 const defaultDeps: LspServerCommandDeps = {
   ...localProgramDeps,
   loginShellEnv: () => resolveLoginShellEnvironment(),
+  findVendorLinks: findInProjectVendorLinks,
   bundledTypescriptPaths: () => ({
     cliPath: unpackedPath(
       join(installedPackageDir('typescript-language-server'), 'lib', 'cli.mjs')
@@ -119,7 +124,8 @@ export async function resolveLspServerCommand(
         args: [cliPath, '--stdio'],
         env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
       },
-      initializationOptions: { tsserver: { path } }
+      initializationOptions: { tsserver: { path } },
+      excludedFolders: []
     }
   }
   const [name, ...args] = settings?.command?.[serverId] ?? entry.defaultCommand
@@ -138,6 +144,8 @@ export async function resolveLspServerCommand(
     return {
       command: { program: spawn.program, args: spawn.args, env: spawn.env, cwd: spawn.cwd },
       initializationOptions: entry.initializationOptions,
+      // Why: Windows cannot resolve the distro's symlinks over the UNC share, so vendor links stay indexed.
+      excludedFolders: [],
       wsl: { distro: wslRoot.distro, linuxRoot: wslRoot.linuxPath }
     }
   }
@@ -152,5 +160,10 @@ export async function resolveLspServerCommand(
   if (!program) {
     return null
   }
-  return { command: { program, args, env }, initializationOptions: entry.initializationOptions }
+  const excludedFolders = entry.withExcludedFolders ? await deps.findVendorLinks(rootPath) : []
+  return {
+    command: { program, args, env },
+    initializationOptions: entry.initializationOptions,
+    excludedFolders
+  }
 }
