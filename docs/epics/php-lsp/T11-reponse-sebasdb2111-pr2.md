@@ -1,5 +1,7 @@
 # Réponse à la PR alexis-resses/orca#2 de sebasdb2111 (à publier par Alexis)
 
+**Publié et PR fermée le 2026-12-02** par Alexis : https://github.com/alexis-resses/orca/pull/2#issuecomment-7343772994 (id 7343772994).
+
 Repris le 2026-12-02 dans `feat/lsp-php` par cherry-pick (auteur conservé) : `c541300` → `fd2617b47f`, `bfc94a7` → `7f25d0068b`, `3cd5308` → `dcffeacc9f`. Laissés : `eac05e7` + `29e7eec` (suggestion Laravel) et `7870fcd` (correctif CI déjà sur `main`).
 
 Publication puis fermeture :
