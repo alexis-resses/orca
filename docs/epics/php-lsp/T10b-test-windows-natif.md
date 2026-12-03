@@ -1,5 +1,7 @@
 # T10b — Plan de test Windows natif (PR 1, #53020)
 
+> **Statut (2026-12-03)** : facultatif, non lancé. Décision d'Alexis : la PR 1 indique « Not tested on native Windows » au lieu de promettre le test. Le plan reste prêt, et son installation sert aussi au test Windows → WSL (PR 2), qui lui reste nécessaire.
+
 But : vérifier sur Windows, avec Orca Dev lancé **côté Windows**, que la navigation PHP marche sur un projet du disque Windows (`C:\...`), et que rien ne régresse pour TypeScript et Ruby. Débloque la case « manually tested » Windows et la sortie de draft de #53020.
 
 Hors périmètre : les projets WSL (`\\wsl.localhost\...`), testés en T09b avec le même Orca Dev Windows (à enchaîner après ce plan).

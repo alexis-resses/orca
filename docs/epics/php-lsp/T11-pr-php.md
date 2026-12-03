@@ -2,7 +2,7 @@
 
 - **Branche** : `alexis-resses:feat/lsp-php` (18 commits : 6 + 8 de sebasdb2111 (PR #1) + 1 + 3 de sebasdb2111 (PR #2, repris), sans `docs/epics/`). Base `stablyai/orca:main`.
 - **Ouverture** : voir « Ouverture selon la réponse amont » dans `T11-amont.md`.
-- **Avant de coller** : ouvrir l'issue PHP (`T11-issues.md`) et remplacer `#PHP_ISSUE` ; repères `[ADD: …]` remplis le 2026-11-20 pour une ouverture en draft (captures et Windows annoncés avant sortie de draft) ; script `T11-ouvrir-pr-php.sh` ; si #24703 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
+- **Avant de coller** : ouvrir l'issue PHP (`T11-issues.md`) et remplacer `#PHP_ISSUE` ; repères `[ADD: …]` remplis le 2026-11-20 pour une ouverture en draft (captures ajoutées le 2026-12-03 ; test Windows natif non fait, décision du 2026-12-03 : la PR l'indique sans promesse) ; script `T11-ouvrir-pr-php.sh` ; si #24703 n'est pas fusionnée, ouvrir en **draft** et garder le bloc « Stacked on », sinon le supprimer.
 - Tout ce qui suit la ligne `---` se colle tel quel (titre dans le champ titre, le reste dans la description).
 
 ---
@@ -87,7 +87,7 @@ F12: `Greeter.php` opens on the method
 
 - **Real projects** with the catalog options: `symfony/demo` (with `vendor/`) and WordPress. Intelephense is the better default on both; Phpactor uses less memory at rest.
 - **Laravel**, tested end to end by @sebasdb2111 with Intelephense 1.18.5 and Phpactor 2026.11.22 (PHAR inside `php:8.4-cli`); his follow-ups are part of this PR (alexis-resses/orca#1, and three commits of alexis-resses/orca#2).
-- **Platforms:** Linux (Ubuntu on WSL2): unit, e2e, and a manual check in the app. Not yet tested on native Windows; I will add the results before this leaves draft.
+- **Platforms:** Linux (Ubuntu on WSL2): unit, e2e, and a manual check in the app. Not tested on native Windows or macOS.
 - **Checks:** `pnpm typecheck`, `check:code-quality:changed`, `check:max-lines-ratchet` and the localization checks pass. Full `pnpm lint` is clean on every file this PR touches. This PR also fixes the `anti-slop(no-object-parameters)` failure from #24703 in `lsp-navigation-providers.ts`; one failure already exists at the base `215cbee` and does not come from this PR: the focus-read ratchet in `src/renderer/src/lib/worktree-creation-ready-toast.tsx`. `pnpm build`: the desktop build passes; I did not build the mobile web bundle locally.
 - `lsp-session.test.ts`'s failed-start test is fixed here (it raced the idle shutdown). `remote-snapshot-alt-screen-host-chain.test.ts` and some `src/main/ipc` PTY tests are timing-sensitive in the full parallel run and pass on their own (same as noted in #24703).
 
