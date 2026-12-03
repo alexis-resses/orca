@@ -50,7 +50,25 @@ Part of #5247 (cross-file go to definition). Builds on #24703 (which fixes #2470
 
 ## Visual Proof
 
-Coming before this leaves draft: before/after of Settings → Language Servers with the new PHP row, and a short video of F12 and hover in a PHP file.
+**Before:** Settings → project → Language Servers has no PHP row, and F12, Shift+F12 and hover do nothing in a PHP file.
+
+**After** (Intelephense, on the Composer fixture):
+
+Settings: the PHP row, with its install status and Update
+
+<img width="1400" height="860" alt="1-settings-php-row" src="https://github.com/user-attachments/assets/427c6032-45b1-4233-aa10-87ddbe78974c" />
+
+Hover on `greet`: signature and docblock from `Greeter.php`
+
+<img width="1400" height="860" alt="2-hover" src="https://github.com/user-attachments/assets/67b6aacf-bc02-4c8e-97fc-1b7300b2f9cb" />
+
+Shift+F12: references across three files
+
+<img width="1400" height="860" alt="3-references" src="https://github.com/user-attachments/assets/4070bfe0-bc29-429c-9fd4-b1ca284d5c3d" />
+
+F12: `Greeter.php` opens on the method
+
+<img width="1400" height="860" alt="4-definition" src="https://github.com/user-attachments/assets/8352576d-9a60-4f29-abec-e094ca39e7c9" />
 
 ## Testing
 
@@ -115,7 +133,7 @@ AI review summary:
 
 - [x] This PR is small and focused
 - [x] I explained what changed and why (ELI5, the user-facing before/after, the mechanism, and why over the alternatives)
-- [ ] Before/after screenshots or videos attached for UI changes, or `N/A` with reason
+- [x] Before/after screenshots or videos attached for UI changes, or `N/A` with reason
 - [x] Self-reviewed for correctness, security, and performance
 - [x] Cross-platform, SSH/remote, and path/shortcut impact considered (or N/A)
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass (or CI will cover; local preferred) — see Testing for one failure already present at the base
